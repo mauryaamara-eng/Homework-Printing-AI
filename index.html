@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework Printing AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef6ff;
+ color:#173653;
+}
+header{
+ background:#1678cf;
+ color:white;
+ padding:25px 15px;
+ text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:9px 0 0}
+.container{
+ max-width:850px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:17px;
+ margin-bottom:18px;
+ box-shadow:0 4px 15px #b5cce344;
+}
+h2{font-size:19px;margin-top:0}
+label{
+ display:block;
+ font-weight:bold;
+ margin:13px 0 8px;
+}
+input[type=file],textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #c6d9ed;
+ border-radius:9px;
+ background:#f8fbff;
+}
+textarea{min-height:130px;resize:vertical}
+button{
+ border:0;
+ background:#1678cf;
+ color:white;
+ padding:13px 19px;
+ border-radius:9px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:12px;
+}
+button:disabled{opacity:.5}
+button.secondary{background:#e5f1ff;color:#1266ad}
+.preview{
+ width:100%;
+ max-height:300px;
+ object-fit:contain;
+ margin-top:12px;
+ border-radius:9px;
+}
+#letters{
+ font-size:32px;
+ font-weight:bold;
+ letter-spacing:12px;
+ color:#1678cf;
+ text-align:center;
+ padding:15px;
+}
+.status{
+ color:#1678cf;
+ font-size:14px;
+ margin-top:10px;
+}
+#resultCanvas{
+ width:100%;
+ margin-top:15px;
+ border:1px solid #ddd;
+ border-radius:8px;
+}
+footer{text-align:center;padding:25px;color:#668099}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>✍️ Homework Printing AI</h1>
+ <p>Turn your homework into handwritten-looking notes!</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+ <h2>📸 Step 1: Upload your content</h2>
+ <p>Upload a photo containing the text you want written.</p>
+ <input type="file" id="contentPhoto" accept="image/*">
+ <img id="contentPreview" class="preview" hidden>
+ <button onclick="extractText()">Extract Text</button>
+ <p class="status" id="extractStatus"></p>
+ <label>Extracted content (you can edit it):</label>
+ <textarea id="contentText" placeholder="Your extracted text will appear here..."></textarea>
+</div>
+
+<div class="card">
+ <h2>📄 Step 2: Upload your paper</h2>
+ <p>Upload a photo of the paper where the content should appear.</p>
+ <input type="file" id="paperPhoto" accept="image/*">
+ <img id="paperPreview" class="preview" hidden>
+</div>
+
+<div class="card">
+ <h2>🔤 Step 3: Handwriting sample</h2>
+ <p>We will randomly select five letters for your handwriting-style preferences.</p>
+ <div id="letters">A B C D E</div>
+ <button class="secondary" onclick="newLetters()">Generate New Letters</button>
+ <label>Enter the requested letters:</label>
+ <input id="letterInput" placeholder="Enter your five letters" style="width:100%;padding:13px;border:1px solid #c6d9ed;border-radius:9px">
+ <p class="status">Use these letters to select a general handwriting style.</p>
+</div>
+
+<div class="card">
+ <h2>📝 Step 4: Generate your homework</h2>
+
+ <label>Handwriting style</label>
+ <select id="fontChoice" style="width:100%;padding:13px;border-radius:9px;border:1px solid #c6d9ed">
+  <option value="Caveat">Natural handwriting</option>
+  <option value="Patrick Hand">Simple school handwriting</option>
+  <option value="Comic Sans MS">Rounded handwriting</option>
+  <option value="serif">Classic handwriting-like</option>
+ </select>
+
+ <label>Ink colour</label>
+ <select id="inkColor" style="width:100%;padding:13px;border-radius:9px;border:1px solid #c6d9ed">
+  <option value="#183b80">Blue</option>
+  <option value="#171717">Black</option>
+  <option value="#174d30">Green</option>
+ </select>
+
+ <button onclick="generate()">✨ Generate Handwriting</button>
+ <p class="status" id="generateStatus"></p>
+ <canvas id="resultCanvas" hidden></canvas>
+ <button id="downloadBtn" onclick="downloadImage()" hidden>⬇️ Download Image</button>
+</div>
+
+</div>
+
+<footer>Homework Printing AI · Made with HTML, CSS & JavaScript</footer>
+
+<script>
+let paperImage=null;
+let contentImage=null;
+
+function preview(inputId,previewId,callback){
+ document.getElementById(inputId).addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   const img=new Image();
+   img.onload=()=>{
+    document.getElementById(previewId).src=reader.result;
+    document.getElementById(previewId).hidden=false;
+    callback(img);
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+
+preview("paperPhoto","paperPreview",img=>paperImage=img);
+preview("contentPhoto","contentPreview",img=>contentImage=img);
+
+async function extractText(){
+ if(!contentImage){
+  alert("Upload a content photo first!");
+  return;
+ }
+ const status=document.getElementById("extractStatus");
+ status.textContent="Reading your photo... Please wait.";
+ try{
+  const result=await Tesseract.recognize(contentImage,"eng",{
+   logger:m=>{
+    if(m.status==="recognizing text")
+     status.textContent="Extracting text: "+Math.round(m.progress*100)+"%";
+   }
+  });
+  document.getElementById("contentText").value=result.data.text.trim();
+  status.textContent="Text extracted successfully!";
+ }catch(e){
+  status.textContent="Could not extract text. Try another photo.";
+ }
+}
+
+function newLetters(){
+ const alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+ let selected=[];
+ while(selected.length<5){
+  let letter=alphabet[Math.floor(Math.random()*26)];
+  if(!selected.includes(letter))selected.push(letter);
+ }
+ document.getElementById("letters").textContent=selected.join(" ");
+ document.getElementById("letterInput").value="";
+}
+
+newLetters();
+
+function generate(){
+ if(!paperImage){
+  alert("Please upload a paper photo!");
+  return;
+ }
+ const text=document.getElementById("contentText").value.trim();
+ if(!text){
+  alert("Please enter or extract some content!");
+  return;
+ }
+
+ const status=document.getElementById("generateStatus");
+ status.textContent="Generating your homework...";
+
+ const canvas=document.getElementById("resultCanvas");
+ const ctx=canvas.getContext("2d");
+
+ canvas.width=paperImage.naturalWidth;
+ canvas.height=paperImage.naturalHeight;
+
+ ctx.drawImage(paperImage,0,0,canvas.width,canvas.height);
+
+ const font=document.getElementById("fontChoice").value;
+ const color=document.getElementById("inkColor").value;
+
+ const marginX=canvas.width*0.10;
+ const marginY=canvas.height*0.12;
+ const maxWidth=canvas.width-marginX*2;
+ const fontSize=Math.max(14,canvas.width*0.027);
+ const lineHeight=fontSize*1.65;
+
+ ctx.fillStyle=color;
+ ctx.font=fontSize+"px '"+font+"'";
+ ctx.textBaseline="top";
+
+ let y=marginY;
+ const paragraphs=text.split("\n");
+
+ paragraphs.forEach(paragraph=>{
+  const words=paragraph.split(/\s+/);
+  let line="";
+
+  words.forEach(word=>{
+   const test=line?line+" "+word:word;
+   if(ctx.measureText(test).width>maxWidth && line){
+    ctx.fillText(line,marginX,y);
+    y+=lineHeight;
+    line=word;
+   }else{
+    line=test;
+   }
+  });
+
+  if(line){
+   ctx.fillText(line,marginX,y);
+   y+=lineHeight;
+  }
+  y+=lineHeight*0.4;
+ });
+
+ canvas.hidden=false;
+ document.getElementById("downloadBtn").hidden=false;
+ status.textContent="Your handwritten-style homework is ready!";
+}
+
+function downloadImage(){
+ const canvas=document.getElementById("resultCanvas");
+ const link=document.createElement("a");
+ link.download="Homework-Printing-AI.png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
+}
+</script>
+
+</body>
+</html>
