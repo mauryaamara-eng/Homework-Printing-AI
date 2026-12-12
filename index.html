@@ -3,71 +3,163 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Homework Printing AI</title>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#edf5ff;color:#173653;
- font-family:Arial,sans-serif
+* {
+  box-sizing: border-box;
 }
-header{
- background:linear-gradient(120deg,#0875d1,#50a5ef);
- color:white;text-align:center;padding:30px 15px
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #edf5ff;
+  color: #193b5c;
 }
-header h1{margin:0;font-size:29px}
-header p{margin-bottom:0}
-.container{max-width:850px;margin:auto;padding:16px}
-.card{
- background:white;border-radius:17px;padding:22px;
- margin-bottom:18px;box-shadow:0 5px 20px #9bbbd522
+
+header {
+  background: linear-gradient(120deg,#0879d5,#55a9f1);
+  color: white;
+  text-align: center;
+  padding: 35px 15px;
 }
-h2{font-size:20px;margin-top:0}
-p{line-height:1.5}
-label{display:block;font-weight:bold;margin:15px 0 8px}
-input,textarea{
- width:100%;padding:13px;border:1px solid #c5d9ed;
- border-radius:9px;background:#f8fbff;font-size:15px
+
+header h1 {
+  margin: 0 0 12px;
+  font-size: 30px;
 }
-textarea{min-height:130px}
-button{
- border:0;background:#1678cf;color:white;padding:13px 19px;
- border-radius:9px;font-weight:bold;font-size:15px;
- margin:8px 5px 0 0;cursor:pointer
+
+header p {
+  margin: 0;
 }
-button.light{background:#e5f2ff;color:#1678cf}
-button:disabled{opacity:.5}
-.preview{
- width:100%;max-height:300px;object-fit:contain;
- margin-top:12px;border-radius:9px
+
+.container {
+  max-width: 950px;
+  margin: 22px auto;
+  padding: 0 14px;
 }
-.sample{
- background:#eaf4ff;padding:17px;border-radius:12px;
- font-size:20px;font-weight:bold;line-height:1.6;
- color:#125c9e
+
+.card {
+  background: white;
+  padding: 22px;
+  margin-bottom: 22px;
+  border-radius: 20px;
+  box-shadow: 0 5px 20px #0000000a;
 }
-#pad{
- width:100%;height:260px;display:block;
- border:2px solid #a9c9e9;border-radius:12px;
- background:white;touch-action:none
+
+h2 {
+  font-size: 22px;
 }
-.padbuttons{display:flex;flex-wrap:wrap;gap:6px}
-.status{color:#1678cf;font-size:14px}
-#result{
- width:100%;height:auto;border:1px solid #ddd;
- border-radius:10px;margin-top:15px
+
+input[type=file] {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #b8d4f2;
+  border-radius: 10px;
+  background: #f7fbff;
 }
-.note{
- background:#fff6df;padding:13px;border-radius:10px;
- color:#77591c;font-size:14px
+
+textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 15px;
+  border: 1px solid #b8d4f2;
+  border-radius: 10px;
+  font-size: 16px;
+  resize: vertical;
 }
-footer{text-align:center;padding:25px;color:#8295a8}
-@media(max-width:550px){
- .card{padding:16px}
- header h1{font-size:24px}
- #pad{height:230px}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  background: #087bd5;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+.secondary {
+  background: #e4f1ff;
+  color: #0874c9;
+}
+
+.status {
+  color: #087bd5;
+  margin-top: 12px;
+}
+
+.preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #ddd;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+}
+
+#generatedText {
+  position: absolute;
+  left: 9%;
+  top: 18%;
+  width: 82%;
+  color: #17458b;
+  font-family: "Segoe Print", "Bradley Hand",
+               "Comic Sans MS", cursive;
+  font-size: 19px;
+  line-height: 2.05;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  transform: rotate(-0.5deg);
+  pointer-events: none;
+}
+
+canvas {
+  width: 100%;
+  height: 180px;
+  border: 2px solid #b8d4f2;
+  border-radius: 12px;
+  touch-action: none;
+  background: white;
+}
+
+.small {
+  font-size: 13px;
+  color: #71869c;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printArea, #printArea * {
+    visibility: visible;
+  }
+
+  #printArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  header, .card:not(.printCard) {
+    display: none;
+  }
 }
 </style>
 </head>
@@ -75,305 +167,292 @@ footer{text-align:center;padding:25px;color:#8295a8}
 <body>
 
 <header>
-<h1>✍️ Homework Printing AI</h1>
-<p>Your handwriting. Your notebook. Your homework.</p>
+  <h1>✍️ Homework Printing AI</h1>
+  <p>Your homework. Your notebook. Your handwriting.</p>
 </header>
 
-<main class="container">
+<div class="container">
 
-<section class="card">
-<h2>📸 Step 1 — Upload content</h2>
-<p>Upload a photograph of your homework or textbook content.</p>
-<input type="file" id="contentFile" accept="image/*">
-<img id="contentPreview" class="preview" hidden>
+  <section class="card">
+    <h2>📸 Step 1 — Upload homework</h2>
+    <p>Upload a photograph of your homework or textbook.</p>
 
-<button onclick="extractText()" id="extractButton">
-Extract Content
-</button>
-<p class="status" id="ocrStatus"></p>
+    <input type="file" id="homeworkImage" accept="image/*">
 
-<label>Recognized content</label>
-<textarea id="content" placeholder="Your extracted content appears here..."></textarea>
-</section>
+    <button onclick="extractText()" id="extractBtn">
+      Extract Content
+    </button>
 
-<section class="card">
-<h2>📄 Step 2 — Upload your paper</h2>
-<p>Take a photograph of the notebook page you want to use.</p>
-<input type="file" id="paperFile" accept="image/*">
-<img id="paperPreview" class="preview" hidden>
-</section>
+    <p class="status" id="ocrStatus"></p>
 
-<section class="card">
-<h2>✍️ Step 3 — Learn your handwriting</h2>
+    <h3>Recognized content</h3>
+    <textarea id="homeworkText"
+      placeholder="Your extracted questions will appear here. You can also edit them."></textarea>
+  </section>
 
-<p>The website will give you a random sentence. Copy it in your natural handwriting.</p>
+  <section class="card">
+    <h2>📄 Step 2 — Upload your paper</h2>
+    <p>Upload a photograph of the notebook page you want to use.</p>
 
-<div class="sample" id="sentence">
-The quick brown fox jumps over the lazy dog.
+    <input type="file" id="paperImage" accept="image/*">
+
+    <img id="paperPreview"
+      style="display:none;width:100%;margin-top:15px;border-radius:10px;">
+
+  </section>
+
+  <section class="card">
+    <h2>✍️ Step 3 — Handwriting sample</h2>
+    <p>Write the sentence below using your finger or Apple Pencil.</p>
+
+    <div style="background:#e9f3ff;padding:15px;border-radius:10px;">
+      The quick brown fox jumps over the lazy dog.
+    </div>
+
+    <canvas id="writingCanvas"></canvas>
+
+    <button class="secondary" onclick="clearCanvas()">
+      Clear handwriting
+    </button>
+
+    <p class="small">
+      Your sample is captured as drawing data. It is not yet used
+      to train a handwriting-generation model.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>📝 Step 4 — Generate homework</h2>
+
+    <p>
+      Review your extracted content and notebook paper before generating.
+    </p>
+
+    <button onclick="generateHomework()">
+      Generate Homework Preview
+    </button>
+
+    <p class="status" id="generateStatus"></p>
+  </section>
+
+  <section class="card printCard">
+    <h2>📖 Step 5 — Your generated homework</h2>
+
+    <div id="printArea" class="preview">
+      <img id="finalPaper" alt="Notebook page">
+      <div id="generatedText"></div>
+    </div>
+
+    <button onclick="window.print()">
+      🖨️ Print Homework
+    </button>
+
+    <button class="secondary" onclick="downloadImage()">
+      Download Preview
+    </button>
+  </section>
+
 </div>
-
-<button class="light" onclick="newSentence()">Generate another sentence</button>
-
-<label>Your handwriting pad</label>
-<p>Use your finger or Apple Pencil to write the complete sentence below.</p>
-
-<canvas id="pad"></canvas>
-
-<div class="padbuttons">
-<button onclick="clearPad()" class="light">Clear pad</button>
-<button onclick="undoStroke()" class="light">Undo</button>
-<button onclick="saveSample()">Save handwriting sample</button>
-</div>
-
-<p class="status" id="padStatus">Write the sentence in the drawing area.</p>
-</section>
-
-<section class="card">
-<h2>📝 Step 4 — Generate homework</h2>
-
-<p>Review your content and uploaded paper before generating.</p>
-
-<div class="note">
-The handwriting sample is captured as drawing data. Actual conversion of arbitrary text into your learned handwriting requires a handwriting-generation model, which is not included in this browser-only version.
-</div>
-
-<button onclick="generate()">Generate preview</button>
-<p class="status" id="generateStatus"></p>
-
-<canvas id="result" hidden></canvas>
-
-<button id="download" onclick="downloadImage()" hidden>
-Download image
-</button>
-</section>
-
-</main>
-
-<footer>Homework Printing AI · Built with HTML, CSS & JavaScript</footer>
 
 <script>
-const pad=document.getElementById("pad");
-const ctx=pad.getContext("2d");
 
-let paper=null;
-let contentPhoto=null;
-let drawing=false;
-let currentStroke=[];
-let strokes=[];
-let savedSample=null;
+// STEP 1: OCR EXTRACTION
 
-const sentences=[
-"The quick brown fox jumps over the lazy dog.",
-"Pack my box with five dozen liquor jugs.",
-"Bright stars shine above the quiet little village.",
-"Every student deserves a chance to learn and grow.",
-"Please bring your books and pencils to class tomorrow.",
-"Good habits make our lives better every day.",
-"Learning something new is always exciting."
-];
+async function extractText() {
+  const file = document.getElementById("homeworkImage").files[0];
 
-function resizePad(){
- const old=pad.width?pad.toDataURL():null;
- const rect=pad.getBoundingClientRect();
- pad.width=rect.width*devicePixelRatio;
- pad.height=rect.height*devicePixelRatio;
- ctx.scale(devicePixelRatio,devicePixelRatio);
- ctx.lineWidth=2.4;
- ctx.lineCap="round";
- ctx.lineJoin="round";
- ctx.strokeStyle="#183f80";
- if(old){
-  const img=new Image();
-  img.onload=()=>ctx.drawImage(img,0,0,rect.width,rect.height);
-  img.src=old;
- }
+  if (!file) {
+    alert("Please upload your homework photograph first.");
+    return;
+  }
+
+  const status = document.getElementById("ocrStatus");
+  const button = document.getElementById("extractBtn");
+
+  button.disabled = true;
+  status.textContent = "Reading your homework... Please wait.";
+
+  try {
+    const result = await Tesseract.recognize(file, "eng", {
+      logger: m => {
+        if (m.status === "recognizing text") {
+          status.textContent =
+            "Extracting text: " +
+            Math.round(m.progress * 100) + "%";
+        }
+      }
+    });
+
+    document.getElementById("homeworkText").value =
+      result.data.text.trim();
+
+    status.textContent = "Text extraction complete!";
+  } catch (error) {
+    status.textContent = "Extraction failed. Please try again.";
+  }
+
+  button.disabled = false;
 }
 
-resizePad();
 
-function coordinates(e){
- const r=pad.getBoundingClientRect();
- return {x:e.clientX-r.left,y:e.clientY-r.top};
-}
+// STEP 2: NOTEBOOK UPLOAD
 
-pad.addEventListener("pointerdown",e=>{
- e.preventDefault();
- pad.setPointerCapture(e.pointerId);
- drawing=true;
- currentStroke=[];
- const p=coordinates(e);
- currentStroke.push(p);
- ctx.beginPath();
- ctx.moveTo(p.x,p.y);
+let paperURL = "";
+
+document.getElementById("paperImage").addEventListener("change", e => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  paperURL = URL.createObjectURL(file);
+
+  const preview = document.getElementById("paperPreview");
+  preview.src = paperURL;
+  preview.style.display = "block";
 });
 
-pad.addEventListener("pointermove",e=>{
- if(!drawing)return;
- e.preventDefault();
- const p=coordinates(e);
- currentStroke.push(p);
- ctx.lineTo(p.x,p.y);
- ctx.stroke();
-});
 
-function finishStroke(){
- if(!drawing)return;
- drawing=false;
- if(currentStroke.length)strokes.push(currentStroke);
- currentStroke=[];
+// STEP 3: HANDWRITING PAD
+
+const canvas = document.getElementById("writingCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+
+  canvas.width = rect.width * ratio;
+  canvas.height = 180 * ratio;
+
+  ctx.scale(ratio, ratio);
+  ctx.strokeStyle = "#17458b";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
 }
 
-pad.addEventListener("pointerup",finishStroke);
-pad.addEventListener("pointercancel",finishStroke);
+resizeCanvas();
 
-function redraw(){
- const w=pad.width/devicePixelRatio;
- const h=pad.height/devicePixelRatio;
- ctx.clearRect(0,0,w,h);
- ctx.strokeStyle="#183f80";
- ctx.lineWidth=2.4;
- ctx.lineCap="round";
- ctx.lineJoin="round";
+let drawing = false;
 
- strokes.forEach(stroke=>{
-  if(!stroke.length)return;
-  ctx.beginPath();
-  ctx.moveTo(stroke[0].x,stroke[0].y);
-  stroke.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));
-  ctx.stroke();
- });
-}
+function getPosition(e) {
+  const rect = canvas.getBoundingClientRect();
 
-function clearPad(){
- strokes=[];
- savedSample=null;
- redraw();
- document.getElementById("padStatus").textContent="Pad cleared.";
-}
-
-function undoStroke(){
- strokes.pop();
- savedSample=null;
- redraw();
-}
-
-function saveSample(){
- if(!strokes.length){
-  alert("Please write the sentence first!");
-  return;
- }
- savedSample=pad.toDataURL("image/png");
- document.getElementById("padStatus").textContent=
- "Handwriting sample saved successfully!";
-}
-
-function newSentence(){
- const sentence=sentences[Math.floor(Math.random()*sentences.length)];
- document.getElementById("sentence").textContent=sentence;
- clearPad();
-}
-
-function loadFile(file,callback,previewId){
- const reader=new FileReader();
- reader.onload=()=>{
-  const img=new Image();
-  img.onload=()=>{
-   callback(img);
-   const preview=document.getElementById(previewId);
-   preview.src=img.src;
-   preview.hidden=false;
+  return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top
   };
-  img.src=reader.result;
- };
- reader.readAsDataURL(file);
 }
 
-document.getElementById("contentFile").onchange=e=>{
- if(e.target.files[0])
- loadFile(e.target.files[0],img=>contentPhoto=img,"contentPreview");
-};
+canvas.addEventListener("pointerdown", e => {
+  drawing = true;
+  const p = getPosition(e);
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+});
 
-document.getElementById("paperFile").onchange=e=>{
- if(e.target.files[0])
- loadFile(e.target.files[0],img=>paper=img,"paperPreview");
-};
+canvas.addEventListener("pointermove", e => {
+  if (!drawing) return;
 
-async function extractText(){
- if(!contentPhoto){
-  alert("Upload your content photo first!");
-  return;
- }
+  const p = getPosition(e);
+  ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+});
 
- const status=document.getElementById("ocrStatus");
- const button=document.getElementById("extractButton");
- button.disabled=true;
+function stopDrawing() {
+  drawing = false;
+  ctx.beginPath();
+}
 
- try{
-  const result=await Tesseract.recognize(contentPhoto,"eng",{
-   logger:m=>{
-    if(m.status==="recognizing text"){
-     status.textContent="Reading: "+Math.round(m.progress*100)+"%";
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointerleave", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
+
+function clearCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+
+// STEP 4: GENERATE HOMEWORK
+
+function generateHomework() {
+  const text = document.getElementById("homeworkText").value.trim();
+
+  if (!text) {
+    alert("Please extract or enter your homework first.");
+    return;
+  }
+
+  if (!paperURL) {
+    alert("Please upload your notebook paper first.");
+    return;
+  }
+
+  document.getElementById("finalPaper").src = paperURL;
+
+  document.getElementById("generatedText").textContent = text;
+
+  document.getElementById("generateStatus").textContent =
+    "Preview generated successfully!";
+}
+
+
+// STEP 5: DOWNLOAD PREVIEW
+
+async function downloadImage() {
+  const img = document.getElementById("finalPaper");
+  const text = document.getElementById("generatedText");
+
+  if (!img.src || !paperURL) {
+    alert("Generate your preview first.");
+    return;
+  }
+
+  await img.decode();
+
+  const output = document.createElement("canvas");
+  output.width = img.naturalWidth;
+  output.height = img.naturalHeight;
+
+  const c = output.getContext("2d");
+
+  c.drawImage(img, 0, 0);
+
+  const style = getComputedStyle(text);
+  const scale = output.width / img.clientWidth;
+
+  c.fillStyle = style.color;
+  c.font = `${19 * scale}px cursive`;
+
+  const left = output.width * 0.09;
+  const top = output.height * 0.18;
+  const maxWidth = output.width * 0.82;
+  const lineHeight = 19 * scale * 2.05;
+
+  const words = text.textContent.split(/\s+/);
+  let line = "";
+  let y = top;
+
+  words.forEach(word => {
+    const test = line ? line + " " + word : word;
+
+    if (c.measureText(test).width > maxWidth && line) {
+      c.fillText(line, left, y);
+      line = word;
+      y += lineHeight;
+    } else {
+      line = test;
     }
-   }
   });
 
-  document.getElementById("content").value=result.data.text;
-  status.textContent="Text extraction complete!";
- }catch(e){
-  status.textContent="Could not read this image.";
- }finally{
-  button.disabled=false;
- }
+  if (line) c.fillText(line, left, y);
+
+  const link = document.createElement("a");
+  link.download = "homework-preview.png";
+  link.href = output.toDataURL("image/png");
+  link.click();
 }
 
-function generate(){
- if(!paper){
-  alert("Upload your notebook paper first!");
-  return;
- }
- if(!savedSample){
-  alert("Please write and save your handwriting sample first!");
-  return;
- }
-
- const output=document.getElementById("result");
- const out=output.getContext("2d");
-
- output.width=paper.naturalWidth;
- output.height=paper.naturalHeight;
-
- out.drawImage(paper,0,0,output.width,output.height);
-
- // Show the actual captured handwriting sample as a reference.
- // This is not a conversion of the extracted homework into handwriting.
- const sample=new Image();
-
- sample.onload=()=>{
-  const width=output.width*0.8;
-  const height=width*(sample.height/sample.width);
-  out.drawImage(
-   sample,
-   output.width*0.1,
-   output.height*0.15,
-   width,
-   height
-  );
-
-  output.hidden=false;
-  document.getElementById("download").hidden=false;
-  document.getElementById("generateStatus").textContent=
-   "Sample preview generated. Full handwriting conversion is not yet connected.";
- };
-
- sample.src=savedSample;
-}
-
-function downloadImage(){
- const a=document.createElement("a");
- a.download="Homework-Printing-AI.png";
- a.href=document.getElementById("result").toDataURL("image/png");
- a.click();
-}
 </script>
 
 </body>
